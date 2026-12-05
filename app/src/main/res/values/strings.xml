@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Kalender Falak</string>
+    <string name="widget_name">Kalender Falak</string>
+    <string name="widget_desc">Widget transparan kalem: jam besar, waktu sholat selanjutnya, sisa waktu sholat, lokasi desa, tanggal Hijriyah/Masehi, dan agenda terdekat.</string>
+</resources>
