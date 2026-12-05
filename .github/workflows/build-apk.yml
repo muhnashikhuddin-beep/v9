@@ -1,0 +1,55 @@
+name: Build Kalender Falak APK
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v5
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Setup Gradle 8.7
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+
+      - name: Locate Android Project & Build APK
+        run: |
+          if [ ! -f "settings.gradle" ] && [ -z "$(find . -maxdepth 4 -name 'settings.gradle' | head -n 1)" ]; then
+            ZIP_FILE=$(find . -maxdepth 2 -name "*.zip" | head -n 1)
+            if [ -n "$ZIP_FILE" ]; then
+              unzip -q "$ZIP_FILE" -d extracted_project
+            fi
+          fi
+          PROJECT_DIR="."
+          if [ ! -f "settings.gradle" ]; then
+            FOUND=$(find . -maxdepth 4 -name "settings.gradle" | head -n 1)
+            if [ -n "$FOUND" ]; then
+              PROJECT_DIR=$(dirname "$FOUND")
+            fi
+          fi
+          echo "Building Android project in: $PROJECT_DIR"
+          cd "$PROJECT_DIR"
+          gradle assembleDebug --no-daemon --stacktrace
+          mkdir -p "$GITHUB_WORKSPACE/release-apk"
+          cp app/build/outputs/apk/debug/app-debug.apk "$GITHUB_WORKSPACE/release-apk/Kalender-Falak-v39.apk"
+
+      - name: Upload APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Kalender-Falak-APK
+          path: release-apk/Kalender-Falak-v39.apk
+          retention-days: 30
